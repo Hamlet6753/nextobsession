@@ -1008,6 +1008,14 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "+18",
+            "mode": "word"
+          },
+          {
+            "term": "+ 18",
+            "mode": "word"
+          },
+          {
             "term": "18 year old",
             "mode": "word"
           },
