@@ -1194,6 +1194,10 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "girl/girl",
+            "mode": "word"
+          },
+          {
             "term": "ggg",
             "mode": "word"
           },
