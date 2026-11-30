@@ -216,6 +216,10 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "asia",
+            "mode": "word"
+          },
+          {
             "term": "japanese",
             "mode": "word"
           },
