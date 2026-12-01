@@ -1060,6 +1060,11 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "18y.o.",
+            "mode": "word"
+          },
+          {
+            
             "term": "19y/o",
             "mode": "word"
           },
@@ -1510,6 +1515,10 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "t-girl",
+            "mode": "word"
+          },
+          {
             "term": "post-op",
             "mode": "word"
           },
@@ -1555,6 +1564,18 @@ export const CATEGORY_GROUPS = [
           },
           {
             "term": "tgirl",
+            "mode": "word"
+          },
+          {
+            "term": "micropen",
+            "mode": "word"
+          },
+          {
+            "term": "T-girlfriend",
+            "mode": "word"
+          },
+          {
+            "term": "micro-peen",
             "mode": "word"
           },
           {
