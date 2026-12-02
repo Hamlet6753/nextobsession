@@ -504,6 +504,10 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "vamp",
+            "mode": "word"
+          },
+          {
             "term": "gothic",
             "mode": "word"
           },
@@ -1245,6 +1249,10 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "not 20",
+            "mode": "word"
+          },
+          {
             "term": "mom",
             "mode": "word"
           },
@@ -1780,6 +1788,14 @@ export const CATEGORY_GROUPS = [
         "keywords": [
           {
             "term": "athlete",
+            "mode": "word"
+          },
+          {
+            "term": "ballet",
+            "mode": "word"
+          },
+        {
+            "term": "balerina",
             "mode": "word"
           },
           {
