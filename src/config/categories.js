@@ -1759,6 +1759,18 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "3d",
+            "mode": "word"
+          },
+          {
+            "term": "2d",
+            "mode": "word"
+          },
+          {
+            "term": "magic",
+            "mode": "word"
+          },
+          {
             "term": "cosplay",
             "mode": "word"
           },
