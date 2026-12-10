@@ -99,7 +99,15 @@
   -webkit-mask:var(--discovery-svg) center / contain no-repeat;
   mask:var(--discovery-svg) center / contain no-repeat
 }
-
+.discovery-icon--instagram {
+  --discovery-svg: url('/assets/icons/discovery/instagram.svg');
+  --discovery-icon-fill: linear-gradient(
+    135deg,
+    #287cff,
+    #a855ff,
+    #ff168b
+  );
+}
 .discovery-icon--new { --discovery-svg:url('/assets/icons/discovery/new.svg'); --discovery-icon-fill:linear-gradient(135deg,#ffdf88,#ffab55) }
 .discovery-icon--blonde { --discovery-svg:url('/assets/icons/discovery/blonde.svg'); --discovery-icon-fill:#ffe199 }
 .discovery-icon--trans { --discovery-svg:url('/assets/icons/discovery/trans.svg'); --discovery-icon-fill:linear-gradient(135deg,#69ddff,#ff92c3) }

@@ -50,9 +50,100 @@ function directoryState(url) {
   const sort = isSerp && requested === 'random' ? 'default' : requested;
   if (!Object.hasOwn(SORTS, sort)) throw new DirectoryInputError('Unknown sorting option.');
   const cursor = url.searchParams.has('cursor') ? decodeCursor(url.searchParams.get('cursor')) : null;
-  if (cursor && (cursor.q !== q || cursor.s !== sort || cursor.f !== filterKey(filters))) throw new DirectoryInputError('Search or sorting changed. Refresh the page.');
+  if (
+  cursor &&
+  (
+    cursor.q !== q ||
+    cursor.s !== sort ||
+    cursor.f !== filterKey(filters) ||
+    (cursor.b || '') !== browse
+  )
+) {
+  throw new DirectoryInputError(
+    'Search or sorting changed. Refresh the page.'
+  );
+}
   const seed = cursor ? cursor.seed : crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646 + 1;
   return { q, sort, cursor, seed, filters, isSerp, browse };
+}
+function instagramProfileCondition(urlExpression) {
+  // Accept profile URLs only, without matching unrelated domains,
+  // Instagram posts, reels or service pages.
+  const prefixes = [
+    'https://www.instagram.com/',
+    'https://instagram.com/',
+    'http://www.instagram.com/',
+    'http://instagram.com/'
+  ];
+
+  const url = `lower(trim(COALESCE(${urlExpression}, '')))`;
+
+  return '(' + prefixes.map(prefix => {
+    const remainder = `substr(${url}, ${prefix.length + 1})`;
+
+    // Remove query parameters, fragments and a trailing slash.
+    const handle = `
+      rtrim(
+        CASE
+          WHEN instr(${remainder}, '?') > 0
+            THEN substr(${remainder}, 1, instr(${remainder}, '?') - 1)
+          WHEN instr(${remainder}, '#') > 0
+            THEN substr(${remainder}, 1, instr(${remainder}, '#') - 1)
+          ELSE ${remainder}
+        END,
+        '/'
+      )
+    `;
+
+    return `(
+      substr(${url}, 1, ${prefix.length}) = '${prefix}'
+      AND length(${handle}) BETWEEN 1 AND 30
+      AND ${handle} NOT GLOB '*[^a-z0-9._]*'
+      AND ${handle} NOT IN (
+        'accounts', 'about', 'developer', 'developers',
+        'direct', 'explore', 'legal', 'p', 'reel', 'reels',
+        'stories', 'challenge', 'privacy', 'terms'
+      )
+    )`;
+  }).join(' OR ') + ')';
+}
+
+function instagramCreatorCondition(columns) {
+  const conditions = [];
+
+  if (columns.has('website')) {
+    conditions.push(instagramProfileCondition('"website"'));
+  }
+
+  if (columns.has('social_links')) {
+    // Invalid or missing JSON becomes an empty array.
+    // Supports [{"url":"..."}] and ["..."].
+    const socialUrl = `
+      CASE
+        WHEN ig_link.type = 'object'
+          THEN json_extract(ig_link.value, '$.url')
+        WHEN ig_link.type = 'text'
+          THEN ig_link.value
+        ELSE NULL
+      END
+    `;
+
+    conditions.push(`
+      EXISTS (
+        SELECT 1
+        FROM json_each(
+          CASE
+            WHEN json_valid("social_links")
+              THEN "social_links"
+            ELSE '[]'
+          END
+        ) AS ig_link
+        WHERE ${instagramProfileCondition(socialUrl)}
+      )
+    `);
+  }
+
+  return conditions.length ? '(' + conditions.join(' OR ') + ')' : '0';
 }
 async function directoryPage(db, state) {
   const { q, sort, seed, cursor } = state;
@@ -60,8 +151,13 @@ async function directoryPage(db, state) {
   const columns = new Set(fields.results.map(field => field.name));
   const column = name => columns.has(name) ? '"' + name + '"' : 'NULL';
   let expression;
-  const filters = filterPlan(state.filters, columns);
-  const plan = searchPlan(q, columns, filters.candidates);
+const filters = filterPlan(state.filters, columns);
+
+if (state.browse === 'instagram') {
+  filters.candidates.push(instagramCreatorCondition(columns));
+}
+
+const plan = searchPlan(q, columns, filters.candidates);
   const searching = plan.bindings.length > 0;
   const parameters = [seed, ...plan.bindings, ...filters.bindings];
   if (sort === 'default') {
@@ -98,11 +194,36 @@ async function directoryPage(db, state) {
   const sql = 'WITH ' + ctes.join(', ') + ' SELECT * FROM ranked' + continuation +
     ' ORDER BY _image_priority ASC, _relevance ASC, (_sort_key IS NULL) ASC, _sort_key ' + SORTS[sort].direction + ', username ASC LIMIT ' + (PAGE_SIZE + 1);
 
-  const cacheKey = JSON.stringify([sql, sort === 'random' ? parameters : [0, ...parameters.slice(1)]]);
-  const result = await cachedQuery(db, cacheKey, 60000, () => db.prepare(sql).bind(...parameters).all());
+  const cacheKey = JSON.stringify([
+    sql,
+    sort === 'random' ? parameters : [0, ...parameters.slice(1)]
+  ]);
+
+  const result = await cachedQuery(
+    db,
+    cacheKey,
+    60000,
+    () => db.prepare(sql).bind(...parameters).all()
+  );
+
   const rows = result.results.slice(0, PAGE_SIZE);
   const last = rows.at(-1);
-  const next = result.results.length > PAGE_SIZE ? encodeCursor({ v: 4, f: filterKey(state.filters), m: last._image_priority, r: last._relevance, q, s: sort, seed, k: last._sort_key, u: last.username }) : null;
+
+  const next = result.results.length > PAGE_SIZE
+    ? encodeCursor({
+        v: 4,
+        b: state.browse,
+        f: filterKey(state.filters),
+        m: last._image_priority,
+        r: last._relevance,
+        q,
+        s: sort,
+        seed,
+        k: last._sort_key,
+        u: last.username
+      })
+    : null;
+
   return { rows, next };
 }
 function continuationUrl(path, state, cursor) {
