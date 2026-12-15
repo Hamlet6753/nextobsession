@@ -567,6 +567,14 @@ export const CATEGORY_GROUPS = [
             "mode": "word"
           },
           {
+            "term": "Cuckold",
+            "mode": "word"
+          },
+          {
+            "term": "Master/Slave",
+            "mode": "word"
+          },
+          {
             "term": "spender",
             "mode": "word"
           },
@@ -1029,6 +1037,14 @@ export const CATEGORY_GROUPS = [
         "keywords": [
           {
             "term": "18 y.o.",
+            "mode": "word"
+          },
+          {
+            "term": "i’m 18",
+            "mode": "word"
+          },
+          {
+            "term": "i’m 19",
             "mode": "word"
           },
           {
@@ -1661,6 +1677,18 @@ export const CATEGORY_GROUPS = [
           },
           {
             "term": "anime",
+            "mode": "word"
+          },
+          {
+            "term": "Senpai",
+            "mode": "word"
+          },
+          {
+            "term": "samurai",
+            "mode": "word"
+          },
+          {
+            "term": "katana",
             "mode": "word"
           },
           {
